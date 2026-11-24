@@ -44,23 +44,29 @@ public abstract class TransactionAnalyzer {
     }
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("dd-MM-yyyy");
 
-    // Найбільша та найменша витрати у проміжку [startDate, endDate]
+    // Найбільша та найменша витрати у проміжку
     public static ExpenseRange findHighestAndLowestExpenses(List<Transaction> transactions, String startDate, String endDate) {
         LocalDate start = LocalDate.parse(startDate, DATE_FORMAT);
         LocalDate end = LocalDate.parse(endDate, DATE_FORMAT);
-        Comparator<Transaction> byAmount = Comparator.comparingDouble(Transaction::getAmount);
 
-        return transactions.stream()
-                .filter(t -> t.getAmount() < 0)
-                .filter(t -> isInRange(t, start, end))
-                .collect(Collectors.teeing(
-                        Collectors.minBy(byAmount),   // найбільша витрата (найбільш від'ємна)
-                        Collectors.maxBy(byAmount),   // найменша витрата (найближча до нуля)
-                        (highest, lowest) -> new ExpenseRange(highest.orElse(null), lowest.orElse(null))
-                ));
+        Transaction highest = null;
+        Transaction lowest = null;
+
+        for (Transaction t : transactions) {
+            if (t.getAmount() >= 0 || !isInRange(t, start, end)) {
+                continue;                                    // пропускаємо доходи та транзакції поза періодом
+            }
+            if (highest == null || t.getAmount() < highest.getAmount()) {
+                highest = t;                                 // знайшли більшу витрату (більш від'ємну)
+            }
+            if (lowest == null || t.getAmount() > lowest.getAmount()) {
+                lowest = t;                                  // знайшли меншу витрату (ближчу до нуля)
+            }
+        }
+        return new ExpenseRange(highest, lowest);
     }
 
-    // Чи потрапляє дата транзакції у проміжок [start, end]
+    // Чи потрапляє дата транзакції у проміжок
     private static boolean isInRange(Transaction t, LocalDate start, LocalDate end) {
         LocalDate date = LocalDate.parse(t.getDate(), DATE_FORMAT);
         return !date.isBefore(start) && !date.isAfter(end);

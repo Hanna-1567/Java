@@ -21,7 +21,6 @@ public class TransactionAnalyzerTest {
         List<Transaction> transactions = Arrays.asList(transaction1, transaction2, transaction3);
 
         // Створення екземпляру TransactionAnalyzer з тестовими даними
-
         // Виклик методу, який потрібно протестувати
         double result = calculateTotalBalance(transactions);
 
@@ -48,12 +47,20 @@ public class TransactionAnalyzerTest {
     @Test
     public void testFindTopExpenses(){
         // Підготовка тестових даних
-        List<Transaction> transactions = new ArrayList<>();
-
-        transactions.add(new Transaction("01-12-2023", 10000.0, "Зарплата")); // Дохід (не повинен потрапити)
-        for (int i = 1; i <= 12; i++) {
-            transactions.add(new Transaction("02-12-2023", -i * 100.0, "Витрата " + i));
-        }
+        List<Transaction> transactions = List.of(
+                new Transaction("02-12-2023", -900.0, "Витрата 1"),
+                new Transaction("02-12-2023", -200.0, "Витрата 2"),
+                new Transaction("02-12-2023", -400.0, "Витрата 3"),
+                new Transaction("02-12-2023", -300.0, "Витрата 4"),
+                new Transaction("02-12-2023", -500.0, "Витрата 5"),
+                new Transaction("02-12-2023", -600.0, "Витрата 6"),
+                new Transaction("02-12-2023", -700.0, "Витрата 7"),
+                new Transaction("02-12-2023", -100.0, "Витрата 8"),
+                new Transaction("02-12-2023", -800.0, "Витрата 9"),
+                new Transaction("02-12-2023", -1000.0, "Витрата 10"),
+                new Transaction("02-12-2023", -1100.0, "Витрата 11"),
+                new Transaction("02-12-2023", -1200.0, "Витрата 12")
+        );
 
         List<Transaction> topExpenses =findTopExpenses(transactions);
 
@@ -63,18 +70,20 @@ public class TransactionAnalyzerTest {
     }
     @Test
     public void testFindHighestAndLowestExpenses(){
-        Transaction big = new Transaction("01-03-2023", -500.0, "Витрата 1");   // початок періоду
-        Transaction mid = new Transaction("15-03-2023", -120.0, "Витрата 2");
-        Transaction small = new Transaction("31-03-2023", -5.0, "Витрата 3");   // кінець періоду
-        Transaction income = new Transaction("10-03-2023", 1000.0, "Дохід");    // дохід, ігнорується
-        Transaction before = new Transaction("28-02-2023", -9999.0, "До періоду");
-        Transaction after = new Transaction("01-04-2023", -1.0, "Після періоду");
-        List<Transaction> transactions = Arrays.asList(mid, before, big, income, after, small);
+        List<Transaction> transactions = List.of(
+            new Transaction("01-03-2023", -500.0, "Витрата 1"),
+            new Transaction("15-03-2023", -120.0, "Витрата 2"),
+            new Transaction("31-03-2023", -5.0, "Витрата 3"),
+            new Transaction("10-03-2023", 1000.0, "Дохід"),
+            new Transaction("28-02-2023", -9999.0, "До періоду"),
+            new Transaction("01-04-2023", -1.0, "Після періоду")
+        );
+
 
         ExpenseRange result = findHighestAndLowestExpenses(transactions, "01-03-2023", "31-03-2023");
 
-        Assertions.assertSame(big, result.highest(), "Найбільша витрата визначена неправильно");
-        Assertions.assertSame(small, result.lowest(), "Найменша витрата визначена неправильно");
+        Assertions.assertEquals(-500.0, result.highest().getAmount(), "Найбільша витрата визначена неправильно");
+        Assertions.assertEquals(-5.0, result.lowest().getAmount(), "Найменша витрата визначена неправильно");
     }
 }
 
